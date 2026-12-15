@@ -2,8 +2,10 @@ package com.fulfilment.application.monolith.stores;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fulfilment.application.monolith.mapper.StoreMapper;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
@@ -27,7 +29,9 @@ import org.jboss.logging.Logger;
 @Consumes("application/json")
 public class StoreResource {
 
-  @Inject LegacyStoreManagerGateway legacyStoreManagerGateway;
+  @Inject Event<StoreCreatedEvent> storeCreatedEvent;
+  @Inject Event<StoreUpdatedEvent> storeUpdatedEvent;
+  @Inject StoreMapper mapper;
 
   private static final Logger LOGGER = Logger.getLogger(StoreResource.class.getName());
 
@@ -46,6 +50,12 @@ public class StoreResource {
     return entity;
   }
 
+  /**
+   * Persists a store and publishes its snapshot for after-commit legacy synchronization.
+   *
+   * @param store new store to persist
+   * @return the created store with HTTP status 201
+   */
   @POST
   @Transactional
   public Response create(Store store) {
@@ -55,11 +65,18 @@ public class StoreResource {
 
     store.persist();
 
-    legacyStoreManagerGateway.createStoreOnLegacySystem(store);
+    storeCreatedEvent.fire(mapper.toStoreCreatedEvent(store));
 
     return Response.ok(store).status(201).build();
   }
 
+  /**
+   * Updates a store and publishes its saved state for after-commit legacy synchronization.
+   *
+   * @param id identifier of the store to update
+   * @param updatedStore requested replacement values
+   * @return the updated store
+   */
   @PUT
   @Path("{id}")
   @Transactional
@@ -77,11 +94,19 @@ public class StoreResource {
     entity.name = updatedStore.name;
     entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
 
-    legacyStoreManagerGateway.updateStoreOnLegacySystem(updatedStore);
+    storeUpdatedEvent.fire(mapper.toStoreUpdatedEvent(entity));
 
     return entity;
   }
 
+  /**
+   * Applies the PATCH operation and publishes its resulting state for legacy synchronization.
+   * The legacy observer is invoked only after a successful transaction commit.
+   *
+   * @param id identifier of the store to update
+   * @param updatedStore requested changes
+   * @return the updated store
+   */
   @PATCH
   @Path("{id}")
   @Transactional
@@ -104,7 +129,7 @@ public class StoreResource {
       entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
     }
 
-    legacyStoreManagerGateway.updateStoreOnLegacySystem(updatedStore);
+    storeUpdatedEvent.fire(mapper.toStoreUpdatedEvent(entity));
 
     return entity;
   }
