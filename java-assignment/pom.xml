@@ -105,6 +105,20 @@
                             <goal>generate-code-tests</goal>
                         </goals>
                     </execution>
+                    <execution>
+                        <id>generate-fulfilment-api</id>
+                        <goals>
+                            <goal>generate-code</goal>
+                        </goals>
+                        <configuration>
+                            <properties>
+                                <!-- Override application.properties only for this generation execution. -->
+                                <config_ordinal>275</config_ordinal>
+                                <quarkus.openapi.generator.spec>fulfilment-openapi.yaml</quarkus.openapi.generator.spec>
+                                <quarkus.openapi.generator.base-package>com.fulfilment.api</quarkus.openapi.generator.base-package>
+                            </properties>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>

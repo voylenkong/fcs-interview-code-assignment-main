@@ -1,0 +1,76 @@
+openapi: 3.0.0
+info:
+  title: Fulfilment API
+  description: Assigns warehouses to supply products to stores.
+  version: 1.0.0
+paths:
+  /fulfilment:
+    post:
+      operationId: assignFulfilment
+      summary: Assign fulfilment
+      description: >-
+        Creates an assignment between a store, a product and a warehouse.
+        Allows at most 2 different warehouses per product in a store,
+        3 different warehouses per store and 5 different products per warehouse.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignFulfilmentRequest'
+      responses:
+        '201':
+          description: Assignment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FulfilmentAssignmentResponse'
+        '400':
+          description: A required identifier is missing or a fulfilment limit would be exceeded.
+components:
+  schemas:
+    AssignFulfilmentRequest:
+      type: object
+      description: Identifies the store, product and warehouse to associate.
+      required:
+        - storeId
+        - productId
+        - warehouseId
+      properties:
+        storeId:
+          type: integer
+          format: int64
+          description: Identifier of the store receiving the product.
+        productId:
+          type: integer
+          format: int64
+          description: Identifier of the product being supplied.
+        warehouseId:
+          type: integer
+          format: int64
+          description: Identifier of the warehouse supplying the product.
+    FulfilmentAssignmentResponse:
+      type: object
+      description: Saved assignment with its generated identifier.
+      required:
+        - id
+        - storeId
+        - productId
+        - warehouseId
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Generated assignment identifier.
+        storeId:
+          type: integer
+          format: int64
+          description: Identifier of the store receiving the product.
+        productId:
+          type: integer
+          format: int64
+          description: Identifier of the product being supplied.
+        warehouseId:
+          type: integer
+          format: int64
+          description: Identifier of the warehouse supplying the product.
