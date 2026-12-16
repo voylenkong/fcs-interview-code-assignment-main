@@ -32,7 +32,11 @@ public class StoreLegacyObserverTest {
   @ParameterizedTest
   @EnumSource(EventType.class)
   public void forwardsSnapshotToTheMatchingGatewayMethod(EventType eventType) {
-    var snapshot = new StoreLegacy(42L, "Store A", 7);
+    var snapshot = new StoreLegacy(
+            42L,
+            "Store A",
+            7
+    );
     var mapped = new Store("Mapped store");
     when(mapper.toStore(same(snapshot))).thenReturn(mapped);
 
@@ -49,7 +53,11 @@ public class StoreLegacyObserverTest {
   @ParameterizedTest
   @EnumSource(EventType.class)
   public void doesNotPropagateGatewayFailure(EventType eventType) {
-    var snapshot = new StoreLegacy(42L, "Store A", 7);
+    var snapshot = new StoreLegacy(
+            42L,
+            "Store A",
+            7
+    );
     var mapped = new Store("Mapped store");
     when(mapper.toStore(same(snapshot))).thenReturn(mapped);
     var failure = new IllegalStateException("Legacy system unavailable");
@@ -71,7 +79,11 @@ public class StoreLegacyObserverTest {
   @ParameterizedTest
   @EnumSource(EventType.class)
   public void doesNotCallGatewayWhenMappingFails(EventType eventType) {
-    var snapshot = new StoreLegacy(42L, "Store A", 7);
+    var snapshot = new StoreLegacy(
+            42L,
+            "Store A",
+            7
+    );
     when(mapper.toStore(same(snapshot))).thenThrow(new IllegalStateException("Mapping failed"));
 
     assertDoesNotThrow(() -> dispatch(eventType, snapshot));
@@ -88,5 +100,8 @@ public class StoreLegacyObserverTest {
     }
   }
 
-  enum EventType { CREATED, UPDATED }
+  enum EventType {
+    CREATED,
+    UPDATED
+  }
 }

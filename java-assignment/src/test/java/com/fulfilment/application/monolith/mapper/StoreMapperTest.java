@@ -55,9 +55,22 @@ public class StoreMapperTest {
 
   private static Stream<StoreLegacy> storeData() {
     return Stream.of(
-        new StoreLegacy(42L, "Store A", 7),
-        new StoreLegacy(1L, "Empty stock", 0),
-        new StoreLegacy(null, null, 0));
+            new StoreLegacy(
+                    42L,
+                    "Store A",
+                    7
+            ),
+            new StoreLegacy(
+                    1L,
+                    "Empty stock",
+                    0
+            ),
+            new StoreLegacy(
+                    null,
+                    null,
+                    0
+            )
+    );
   }
 
   private Store newStore(StoreLegacy source) {

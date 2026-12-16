@@ -46,14 +46,26 @@ public class StoreResourceTest {
     var request = newStore(0);
 
     transaction.begin();
-    var result = apply(operation, existing, request);
+    var result = apply(
+            operation,
+            existing,
+            request
+    );
     Store.flush();
     assertTrue(gateway.calls().isEmpty(), "Legacy must not be called even after flush");
     transaction.commit();
 
-    var expected = new StoreLegacy(result.id, request.name, 0);
+    var expected = new StoreLegacy(
+            result.id,
+            request.name,
+            0
+    );
     var gatewayOperation = operation == Operation.PATCH ? Operation.UPDATE : operation;
-    assertEquals(List.of(new Call(gatewayOperation, expected, expected)), gateway.calls());
+    assertEquals(List.of(new Call(
+            gatewayOperation,
+            expected,
+            expected
+    )), gateway.calls());
   }
 
   @ParameterizedTest
@@ -63,16 +75,23 @@ public class StoreResourceTest {
     var original = existing == null ? null : snapshot(existing);
 
     transaction.begin();
-    var result = apply(operation, existing, newStore(0));
+    var result = apply(
+            operation,
+            existing,
+            newStore(0)
+    );
     Store.flush();
     assertTrue(gateway.calls().isEmpty());
     transaction.rollback();
 
     assertTrue(gateway.calls().isEmpty(), "Rollback must not notify legacy");
-    var stored = QuarkusTransaction.requiringNew().call(() -> {
-      Store entity = Store.findById(result.id);
-      return entity == null ? null : snapshot(entity);
-    });
+    var stored =
+        QuarkusTransaction.requiringNew()
+            .call(
+                () -> {
+                  Store entity = Store.findById(result.id);
+                  return entity == null ? null : snapshot(entity);
+                });
     assertEquals(original, stored);
   }
 
@@ -84,19 +103,30 @@ public class StoreResourceTest {
     var duplicate = new Store("TONSTAD");
 
     transaction.begin();
-    var result = apply(operation, existing, duplicate);
+    var result = apply(
+            operation,
+            existing,
+            duplicate
+    );
     assertTrue(gateway.calls().isEmpty());
     assertThrows(RollbackException.class, () -> transaction.commit());
 
     assertTrue(gateway.calls().isEmpty(), "A failed commit must not notify legacy");
-    var stored = QuarkusTransaction.requiringNew().call(() -> {
-      Store entity = Store.findById(result.id);
-      return entity == null ? null : snapshot(entity);
-    });
+    var stored =
+        QuarkusTransaction.requiringNew()
+            .call(
+                () -> {
+                  Store entity = Store.findById(result.id);
+                  return entity == null ? null : snapshot(entity);
+                });
     assertEquals(original, stored);
   }
 
-  private Store apply(Operation operation, Store existing, Store request) {
+  private Store apply(
+          Operation operation,
+          Store existing,
+          Store request
+  ) {
     return switch (operation) {
       case CREATE -> {
         var created = (Store) resource.create(request).getEntity();
@@ -121,10 +151,18 @@ public class StoreResourceTest {
     return store;
   }
 
-  enum Operation { CREATE, UPDATE, PATCH }
+  enum Operation {
+    CREATE,
+    UPDATE,
+    PATCH
+  }
 
   private static StoreLegacy snapshot(Store store) {
-    return new StoreLegacy(store.id, store.name, store.quantityProductsInStock);
+    return new StoreLegacy(
+            store.id,
+            store.name,
+            store.quantityProductsInStock
+    );
   }
 
   /**
@@ -134,7 +172,11 @@ public class StoreResourceTest {
    * @param sent state passed to the gateway
    * @param committed state read from a separate transaction during the call
    */
-  record Call(Operation operation, StoreLegacy sent, StoreLegacy committed) {}
+  record Call(
+          Operation operation,
+          StoreLegacy sent,
+          StoreLegacy committed
+  ) {}
 
   @Alternative
   @Priority(1)
@@ -158,11 +200,18 @@ public class StoreResourceTest {
     }
 
     private void recordCall(Store store, Operation operation) {
-      var committed = QuarkusTransaction.requiringNew().call(() -> {
-        Store entity = Store.findById(store.id);
-        return entity == null ? null : snapshot(entity);
-      });
-      calls.add(new Call(operation, snapshot(store), committed));
+      var committed =
+          QuarkusTransaction.requiringNew()
+              .call(
+                  () -> {
+                    Store entity = Store.findById(store.id);
+                    return entity == null ? null : snapshot(entity);
+                  });
+      calls.add(new Call(
+              operation,
+              snapshot(store),
+              committed
+      ));
     }
   }
 }

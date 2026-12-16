@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 public class Warehouse {
 
+  /** Technical identifier assigned by database storage. */
+  public Long id;
+
   // unique identifier
   public String businessUnitCode;
 

@@ -42,18 +42,29 @@ public class StoreResourceUnitTest {
   @Test
   public void publishesCreatedEventAfterPersistingTheStore() {
     var store = mock(Store.class);
-    doAnswer(invocation -> {
-      store.id = 42L;
-      return null;
-    }).when(store).persist();
-    var event = new StoreCreatedEvent(new StoreLegacy(42L, "Created", 7));
+    doAnswer(
+            invocation -> {
+              store.id = 42L;
+              return null;
+            })
+        .when(store)
+        .persist();
+    var event = new StoreCreatedEvent(new StoreLegacy(
+            42L,
+            "Created",
+            7
+    ));
     when(mapper.toStoreCreatedEvent(same(store))).thenReturn(event);
 
     var response = resource.create(store);
 
     assertEquals(201, response.getStatus());
     assertSame(store, response.getEntity());
-    var order = inOrder(store, mapper, createdEvents);
+    var order = inOrder(
+            store,
+            mapper,
+            createdEvents
+    );
     order.verify(store).persist();
     order.verify(mapper).toStoreCreatedEvent(same(store));
     order.verify(createdEvents).fire(same(event));
@@ -69,20 +80,27 @@ public class StoreResourceUnitTest {
     existing.quantityProductsInStock = 5;
     var request = new Store("Requested");
     request.quantityProductsInStock = 0;
-    var event = new StoreUpdatedEvent(new StoreLegacy(42L, "Requested", 0));
-    when(mapper.toStoreUpdatedEvent(same(existing))).thenAnswer(invocation -> {
-      assertEquals("Requested", existing.name);
-      assertEquals(0, existing.quantityProductsInStock);
-      return event;
-    });
+    var event = new StoreUpdatedEvent(new StoreLegacy(
+            42L,
+            "Requested",
+            0
+    ));
+    when(mapper.toStoreUpdatedEvent(same(existing)))
+        .thenAnswer(
+            invocation -> {
+              assertEquals("Requested", existing.name);
+              assertEquals(0, existing.quantityProductsInStock);
+              return event;
+            });
 
     try (var lookup = mockStatic(PanacheEntityBase.class)) {
       lookup.when(() -> Store.findById(42L)).thenReturn(existing);
 
-      var result = switch (operation) {
-        case PUT -> resource.update(42L, request);
-        case PATCH -> resource.patch(42L, request);
-      };
+      var result =
+          switch (operation) {
+            case PUT -> resource.update(42L, request);
+            case PATCH -> resource.patch(42L, request);
+          };
 
       assertSame(existing, result);
       lookup.verify(() -> Store.findById(42L));
@@ -103,8 +121,15 @@ public class StoreResourceUnitTest {
 
     assertSame(failure, assertThrows(IllegalStateException.class, () -> resource.create(store)));
 
-    verifyNoInteractions(mapper, createdEvents, updatedEvents);
+    verifyNoInteractions(
+            mapper,
+            createdEvents,
+            updatedEvents
+    );
   }
 
-  enum UpdateOperation { PUT, PATCH }
+  enum UpdateOperation {
+    PUT,
+    PATCH
+  }
 }

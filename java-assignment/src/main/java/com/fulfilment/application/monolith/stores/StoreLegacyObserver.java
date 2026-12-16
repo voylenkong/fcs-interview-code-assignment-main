@@ -17,8 +17,8 @@ public class StoreLegacyObserver {
   @Inject StoreMapper mapper;
 
   /**
-   * Sends a creation snapshot after the publishing transaction commits successfully.
-   * Gateway failures are logged without propagating them to the completed transaction.
+   * Sends a creation snapshot after the publishing transaction commits successfully. Gateway
+   * failures are logged without propagating them to the completed transaction.
    *
    * @param event creation event containing the captured store state
    */
@@ -26,13 +26,17 @@ public class StoreLegacyObserver {
     try {
       legacyStoreManagerGateway.createStoreOnLegacySystem(mapper.toStore(event.store()));
     } catch (RuntimeException exception) {
-      LOGGER.errorf(exception, "Failed to sync committed Store creation %s to the legacy system", event.store().id());
+      LOGGER.errorf(
+              exception,
+              "Failed to sync committed Store creation %s to the legacy system",
+              event.store().id()
+      );
     }
   }
 
   /**
-   * Sends an update snapshot after the publishing transaction commits successfully.
-   * Gateway failures are logged without propagating them to the completed transaction.
+   * Sends an update snapshot after the publishing transaction commits successfully. Gateway
+   * failures are logged without propagating them to the completed transaction.
    *
    * @param event update event containing the captured store state
    */
@@ -40,7 +44,11 @@ public class StoreLegacyObserver {
     try {
       legacyStoreManagerGateway.updateStoreOnLegacySystem(mapper.toStore(event.store()));
     } catch (RuntimeException exception) {
-      LOGGER.errorf(exception, "Failed to sync committed Store update %s to the legacy system", event.store().id());
+      LOGGER.errorf(
+              exception,
+              "Failed to sync committed Store update %s to the legacy system",
+              event.store().id()
+      );
     }
   }
 }

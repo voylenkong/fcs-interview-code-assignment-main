@@ -50,12 +50,6 @@ public class StoreResource {
     return entity;
   }
 
-  /**
-   * Persists a store and publishes its snapshot for after-commit legacy synchronization.
-   *
-   * @param store new store to persist
-   * @return the created store with HTTP status 201
-   */
   @POST
   @Transactional
   public Response create(Store store) {
@@ -70,13 +64,6 @@ public class StoreResource {
     return Response.ok(store).status(201).build();
   }
 
-  /**
-   * Updates a store and publishes its saved state for after-commit legacy synchronization.
-   *
-   * @param id identifier of the store to update
-   * @param updatedStore requested replacement values
-   * @return the updated store
-   */
   @PUT
   @Path("{id}")
   @Transactional
@@ -99,14 +86,6 @@ public class StoreResource {
     return entity;
   }
 
-  /**
-   * Applies the PATCH operation and publishes its resulting state for legacy synchronization.
-   * The legacy observer is invoked only after a successful transaction commit.
-   *
-   * @param id identifier of the store to update
-   * @param updatedStore requested changes
-   * @return the updated store
-   */
   @PATCH
   @Path("{id}")
   @Transactional
